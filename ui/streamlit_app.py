@@ -1,14 +1,42 @@
 """DocuMind Streamlit UI (talks to the FastAPI backend). Run: streamlit run ui/streamlit_app.py"""
 import json
 import os
+import sys
 import time
 import uuid
+from pathlib import Path
 
 import requests
 import streamlit as st
 
+# project root must be importable (app.*) regardless of how streamlit is launched
+_ROOT = str(Path(__file__).resolve().parent.parent)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+# Streamlit Community Cloud: expose .streamlit/secrets.toml as environment
+# variables before any configuration is read (app.config reads os.getenv).
+try:
+    for _k, _v in st.secrets.items():
+        os.environ.setdefault(str(_k), str(_v))
+except Exception:
+    pass  # no secrets file (local run)
+
 API = os.getenv("API_URL", "http://localhost:8000")
 HEAD = {"X-API-Key": os.getenv("API_KEY", "")} if os.getenv("API_KEY") else {}
+
+
+@st.cache_resource(show_spinner=False)
+def ensure_api() -> str:
+    """Cloud mode (EMBEDDED_API=true): run the FastAPI backend in-process so
+    the deployed dashboard is self-contained. Local mode is unchanged: the
+    backend already runs on its own port."""
+    from app.embedded import start_embedded_api
+
+    return start_embedded_api(API)
+
+
+API = ensure_api()
 
 st.set_page_config(page_title="DocuMind · Document Intelligence", page_icon="📄", layout="wide",
                    initial_sidebar_state="expanded")

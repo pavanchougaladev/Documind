@@ -34,3 +34,6 @@ streamlit-cookie/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# --- streamlit community cloud (local secrets only; config.toml is committed) ---
+.streamlit/secrets.toml

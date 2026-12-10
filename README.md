@@ -244,6 +244,27 @@ python scripts/evaluate.py eval.json --k 5   # Hit@k, MRR, latency + a suggested
 
 ## Deployment
 
+### Streamlit Community Cloud (free, one click)
+
+[![Deploy on Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=pavanchougaladev/Documind&branch=main&main-module=ui/streamlit_app.py)
+
+The dashboard runs the API **in-process** on the cloud (`EMBEDDED_API=true`), so one service hosts both tiers.
+The local GGUF model can't run there — the cloud build uses **Gemini** for generation. After the app is created,
+add these under **App settings → Secrets** (`.streamlit/secrets.toml` format):
+
+```toml
+EMBEDDED_API = "true"
+LLM_PROVIDER = "gemini"
+GEMINI_API_KEY = "your-key-from-aistudio.google.com"
+GEMINI_MODEL = "gemini-3-flash-preview"
+MIN_RERANK_SCORE = "0.001"
+```
+
+Notes: the index starts empty in the cloud (re-upload documents after each redeploy — `data/` is not committed);
+voice input needs `faster-whisper` (optional, not installed in the cloud image).
+
+### Other options
+
 An EC2 `t2.micro` cannot host embeddings + reranker + a local LLM together. Practical options:
 
 - **Small instances** — `LLM_PROVIDER=gemini` on `t2.micro`/`t3.small` (embeddings + FAISS fit in ~1.5 GB)
